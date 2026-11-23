@@ -3,10 +3,10 @@
 # rechazar el push por quien firma, asi que la barrera es esta: avisa a la vista de
 # todos, no lo impide.
 #
-# Las identidades prohibidas NO estan aqui, porque este repo es publico: salen de
-# la variable de la organizacion IDENTIDADES_PROHIBIDAS (Settings > Secrets and
-# variables > Actions > Variables), una lista separada por comas de correos o
-# nombres de autor. Sin la variable, la comprobacion pasa y lo dice.
+# Las identidades prohibidas no se escriben en claro, porque este repo es publico:
+# van como huella SHA-256 del correo o del nombre de autor en minusculas. Para
+# anadir una: printf '%s' 'correo@dominio' | sha256sum. (Una variable de la
+# organizacion no vale: en el plan gratuito no llega a los repos privados.)
 #
 # Cada repo lo llama con un workflow de cinco lineas:
 #
@@ -37,16 +37,14 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/github-script@v7
-        env:
-          PROHIBIDAS: ${{ vars.IDENTIDADES_PROHIBIDAS }}
         with:
           script: |
-            const prohibidas = (process.env.PROHIBIDAS || '')
-              .split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
-            if (prohibidas.length === 0) {
-              core.notice('Sin la variable IDENTIDADES_PROHIBIDAS no se comprueba nada.');
-              return;
-            }
+            const crypto = require('crypto');
+            // Huellas de las identidades compartidas (ver la cabecera).
+            const prohibidas = new Set([
+              '60df86af50423bc5829f9f6f2ba75f1c5c9500595e89054f8c47aa3f882fcfb1',
+              'ec8e0ecafeee3fc9a1a36db716098ec852a7f2a571eb8837db8419cd57041a05',
+            ]);
             const { owner, repo } = context.repo;
             const p = context.payload;
             let commits = [];
@@ -63,7 +61,7 @@ jobs:
                 commits = r.data.commits;
               }
             }
-            const prohibida = q => q && prohibidas.includes(String(q).trim().toLowerCase());
+            const prohibida = q => q && prohibidas.has(crypto.createHash('sha256').update(String(q).trim().toLowerCase()).digest('hex'));
             const malos = commits.filter(c => {
               const a = c.commit.author || {}, k = c.commit.committer || {};
               return prohibida(a.email) || prohibida(a.name) || prohibida(k.email) || prohibida(k.name);

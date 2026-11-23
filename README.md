@@ -34,4 +34,4 @@ Renombra las antiguas (`bug`, `enhancement`, `tipo:error`...) conservando las is
 
 ## Identidad de los commits
 
-`.github/workflows/identidad-commits.yml` pone en rojo un PR o una subida a `main` con commits firmados por una identidad compartida, para que cada persona trabaje con su cuenta. Las identidades salen de la variable de la organización `IDENTIDADES_PROHIBIDAS` (no se escriben aquí porque el repo es público). Cada repo lo llama desde su `.github/workflows/identidad.yml`; el comentario de cabecera del workflow trae el de ejemplo.
+`.github/workflows/identidad-commits.yml` pone en rojo un PR o una subida a `main` con commits firmados por una identidad compartida, para que cada persona trabaje con su cuenta. Las identidades van en el workflow como huella SHA-256, no en claro, porque el repo es público (una variable de la organización no llega a los repos privados en el plan gratuito). Cada repo lo llama desde su `.github/workflows/identidad.yml`; el comentario de cabecera del workflow trae el de ejemplo.
