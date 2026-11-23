@@ -31,3 +31,7 @@ python etiquetas/sincronizar.py sueleq      # uno
 ```
 
 Renombra las antiguas (`bug`, `enhancement`, `tipo:error`...) conservando las issues que las llevan, crea las comunes y borra las de GitHub que nadie usa. Una etiqueta nueva común se añade en `etiquetas/comunes.json` y se vuelve a lanzar.
+
+## Identidad de los commits
+
+`.github/workflows/identidad-commits.yml` pone en rojo un PR o una subida a `main` con commits firmados por una identidad compartida, para que cada persona trabaje con su cuenta. Las identidades salen de la variable de la organización `IDENTIDADES_PROHIBIDAS` (no se escriben aquí porque el repo es público). Cada repo lo llama desde su `.github/workflows/identidad.yml`; el comentario de cabecera del workflow trae el de ejemplo.

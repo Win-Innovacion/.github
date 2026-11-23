@@ -1,0 +1,77 @@
+# Pone en rojo un PR o una subida a main que traiga commits firmados con una
+# identidad compartida en lugar de la cuenta de cada persona. GitHub gratis no deja
+# rechazar el push por quien firma, asi que la barrera es esta: avisa a la vista de
+# todos, no lo impide.
+#
+# Las identidades prohibidas NO estan aqui, porque este repo es publico: salen de
+# la variable de la organizacion IDENTIDADES_PROHIBIDAS (Settings > Secrets and
+# variables > Actions > Variables), una lista separada por comas de correos o
+# nombres de autor. Sin la variable, la comprobacion pasa y lo dice.
+#
+# Cada repo lo llama con un workflow de cinco lineas:
+#
+#   on: { pull_request: {}, push: { branches: [main] } }
+#   permissions: { contents: read, pull-requests: read }
+#   jobs:
+#     identidad:
+#       uses: Win-Innovacion/.github/.github/workflows/identidad-commits.yml@main
+
+name: Identidad de los commits
+
+on:
+  workflow_call:
+    inputs:
+      runner:
+        description: Donde corre, en JSON. Por defecto los runners ligeros de la casa.
+        type: string
+        default: '["self-hosted", "ligero"]'
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  identidad:
+    name: Commits con cuenta personal
+    runs-on: ${{ fromJSON(inputs.runner) }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/github-script@v7
+        env:
+          PROHIBIDAS: ${{ vars.IDENTIDADES_PROHIBIDAS }}
+        with:
+          script: |
+            const prohibidas = (process.env.PROHIBIDAS || '')
+              .split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+            if (prohibidas.length === 0) {
+              core.notice('Sin la variable IDENTIDADES_PROHIBIDAS no se comprueba nada.');
+              return;
+            }
+            const { owner, repo } = context.repo;
+            const p = context.payload;
+            let commits = [];
+            if (context.eventName === 'pull_request') {
+              commits = await github.paginate(github.rest.pulls.listCommits,
+                { owner, repo, pull_number: p.pull_request.number, per_page: 100 });
+            } else if (context.eventName === 'push') {
+              // Una rama nueva no trae "before": entonces valen los del propio aviso.
+              if (/^0+$/.test(p.before)) {
+                commits = (p.commits || []).map(c => ({ sha: c.id, commit: { author: c.author, committer: c.committer } }));
+              } else {
+                const r = await github.rest.repos.compareCommitsWithBasehead(
+                  { owner, repo, basehead: `${p.before}...${p.after}`, per_page: 100 });
+                commits = r.data.commits;
+              }
+            }
+            const prohibida = q => q && prohibidas.includes(String(q).trim().toLowerCase());
+            const malos = commits.filter(c => {
+              const a = c.commit.author || {}, k = c.commit.committer || {};
+              return prohibida(a.email) || prohibida(a.name) || prohibida(k.email) || prohibida(k.name);
+            });
+            core.info(`${commits.length} commits revisados`);
+            if (malos.length > 0) {
+              for (const c of malos) {
+                core.error(`${c.sha.slice(0, 9)} va firmado con una identidad compartida: ${(c.commit.message || '').split('\n')[0]}`);
+              }
+              core.setFailed(`${malos.length} commit(s) con identidad compartida. Pon tu nombre y el correo de tu cuenta de GitHub (git config --global user.name y user.email) y rehaz esos commits: git rebase --exec "git commit --amend --no-edit --reset-author" origin/main, y git push --force-with-lease.`);
+            }
