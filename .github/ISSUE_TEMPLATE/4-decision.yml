@@ -1,0 +1,44 @@
+name: Decisión
+description: Algo que hay que decidir antes de hacer nada; el resultado de la issue es la decisión
+title: "[Decisión] "
+labels: ["tipo:decision"]
+body:
+  - type: textarea
+    id: contexto
+    attributes:
+      label: Contexto
+      description: Qué pasa y por qué hay que decidir ahora
+    validations:
+      required: true
+  - type: textarea
+    id: opciones
+    attributes:
+      label: Opciones
+      description: Cada una con lo que gana y lo que cuesta
+      placeholder: |
+        **A. ...**
+        - A favor: ...
+        - En contra: ...
+
+        **B. ...**
+        - A favor: ...
+        - En contra: ...
+    validations:
+      required: true
+  - type: textarea
+    id: recomendacion
+    attributes:
+      label: Recomendación
+    validations:
+      required: true
+  - type: input
+    id: decide
+    attributes:
+      label: Quién decide
+    validations:
+      required: true
+  - type: textarea
+    id: decidido
+    attributes:
+      label: Qué se decidió
+      description: Se rellena al cerrarla (editando la issue o en el último comentario)

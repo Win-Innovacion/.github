@@ -1,0 +1,61 @@
+name: Fallo
+description: Algo no funciona como debería
+title: "[Fallo] "
+labels: ["tipo:fallo"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Sin contraseñas, claves ni datos personales de empleados o clientes. Si hace falta un ejemplo, que sea de la demo.
+  - type: input
+    id: modulo
+    attributes:
+      label: Módulo o pantalla
+      placeholder: "Ventas > Facturas"
+    validations:
+      required: true
+  - type: input
+    id: entorno
+    attributes:
+      label: Cliente y entorno
+      description: Dominio del cliente (o demo / local) y, si se sabe, la versión o el commit
+  - type: textarea
+    id: pasos
+    attributes:
+      label: Cómo reproducirlo
+      placeholder: |
+        1. Entrar como ...
+        2. Ir a ...
+        3. Pulsar ...
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: Qué debería pasar
+    validations:
+      required: true
+  - type: textarea
+    id: pasa
+    attributes:
+      label: Qué pasa
+      description: Mensaje de error, código HTTP, capturas. Se pueden pegar imágenes aquí.
+    validations:
+      required: true
+  - type: textarea
+    id: registros
+    attributes:
+      label: Registros
+      description: Trozo del log o de la respuesta, si lo hay
+      render: text
+  - type: dropdown
+    id: urgencia
+    attributes:
+      label: Urgencia
+      description: "«Bloquea a un cliente» lleva además prioridad:urgente"
+      options:
+        - Bloquea a un cliente
+        - Molesta, pero hay forma de seguir
+        - Puede esperar
+    validations:
+      required: true

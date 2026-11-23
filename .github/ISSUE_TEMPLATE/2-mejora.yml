@@ -1,0 +1,46 @@
+name: Mejora
+description: Algo que debería hacer y no hace, o un cambio en lo que ya hay
+title: "[Mejora] "
+labels: ["tipo:mejora"]
+body:
+  - type: input
+    id: modulo
+    attributes:
+      label: Módulo o pantalla
+    validations:
+      required: true
+  - type: textarea
+    id: para-que
+    attributes:
+      label: Para qué
+      description: Quién lo necesita y qué problema le resuelve
+    validations:
+      required: true
+  - type: textarea
+    id: que
+    attributes:
+      label: Qué hay que hacer
+    validations:
+      required: true
+  - type: textarea
+    id: criterios
+    attributes:
+      label: Cuándo está hecho
+      description: Lo que tiene que poderse comprobar para cerrarla
+      placeholder: |
+        - [ ] ...
+        - [ ] ...
+    validations:
+      required: true
+  - type: dropdown
+    id: alcance
+    attributes:
+      label: Alcance
+      options:
+        - Para todos los clientes
+        - Solo para un cliente
+  - type: input
+    id: cliente
+    attributes:
+      label: Cliente que lo pide
+      placeholder: "Si lo pide alguno en concreto"

@@ -1,0 +1,41 @@
+name: Tarea técnica
+description: Deuda técnica, pruebas, infraestructura o seguridad; nada que el usuario vea directamente
+title: "[Técnica] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Al crearla, poner la etiqueta de tipo que toque: `tipo:deuda`, `tipo:pruebas`, `tipo:infra` o `tipo:seguridad`.
+        Un fallo de seguridad explotable no se describe con detalle aquí: se avisa en persona y se abre la issue con lo justo.
+  - type: dropdown
+    id: clase
+    attributes:
+      label: Qué es
+      options:
+        - Deuda técnica
+        - Pruebas
+        - Infraestructura (CI, despliegue, servidores, Docker)
+        - Seguridad
+    validations:
+      required: true
+  - type: textarea
+    id: ahora
+    attributes:
+      label: Cómo está ahora
+      description: Qué está mal o qué falta, con rutas de fichero si se sabe
+    validations:
+      required: true
+  - type: textarea
+    id: riesgo
+    attributes:
+      label: Qué pasa si se deja
+    validations:
+      required: true
+  - type: textarea
+    id: criterios
+    attributes:
+      label: Cuándo está hecho
+      placeholder: |
+        - [ ] ...
+    validations:
+      required: true

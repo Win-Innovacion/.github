@@ -1,0 +1,37 @@
+{
+  "etiquetas": [
+    { "name": "tipo:fallo",         "color": "0b3d91", "description": "Algo no funciona como debería y se puede reproducir." },
+    { "name": "tipo:mejora",        "color": "1d76db", "description": "Algo nuevo o un cambio en lo que ya hay." },
+    { "name": "tipo:deuda",         "color": "5a7fb5", "description": "Código que funciona pero hay que rehacer o limpiar." },
+    { "name": "tipo:pruebas",       "color": "7aa6e0", "description": "Pruebas que faltan o que fallan sin que falle el código." },
+    { "name": "tipo:infra",         "color": "3e5c76", "description": "CI, despliegue, servidores, Docker y entorno." },
+    { "name": "tipo:seguridad",     "color": "102a63", "description": "Permisos, datos expuestos, dependencias vulnerables." },
+    { "name": "tipo:decision",      "color": "4f8fd8", "description": "Hay que decidir algo; el resultado de la issue es la decisión." },
+    { "name": "tipo:documentacion", "color": "a9c8f0", "description": "Manuales, README e instrucciones de uso." },
+
+    { "name": "capa:front",         "color": "d4c5f9", "description": "Pantallas, CSS y JavaScript del navegador." },
+    { "name": "capa:back",          "color": "a88fd9", "description": "Servidor, API, base de datos y tareas programadas." },
+
+    { "name": "estado:bloqueada",         "color": "e4a11b", "description": "Espera algo concreto de fuera; la issue dice qué." },
+    { "name": "estado:necesita-decision", "color": "f1c232", "description": "Parada hasta que alguien decida algo; la issue dice quién y qué." },
+    { "name": "estado:necesita-info",     "color": "f6d98a", "description": "Falta información o hay que investigar antes de hacer nada." },
+
+    { "name": "prioridad:urgente",  "color": "b60205", "description": "Para a un cliente o rompe algo en uso." },
+    { "name": "prioridad:alta",     "color": "e99695", "description": "Va antes que lo demás. Sin etiqueta de prioridad es normal." },
+
+    { "name": "good first issue",   "color": "7057ff", "description": "Acotada y bien explicada; buena para empezar en el proyecto." }
+  ],
+  "renombrar": {
+    "bug": "tipo:fallo",
+    "tipo:error": "tipo:fallo",
+    "enhancement": "tipo:mejora",
+    "tipo:funcionalidad": "tipo:mejora",
+    "tipo:mantenimiento": "tipo:infra",
+    "documentation": "tipo:documentacion",
+    "estado:bloqueado": "estado:bloqueada",
+    "estado:investigar": "estado:necesita-info"
+  },
+  "borrar_si_no_se_usan": ["duplicate", "invalid", "wontfix", "question", "help wanted", "accessibility"],
+  "color_area": "c2e0c6",
+  "repos_fuera": ["spartanreach", ".github"]
+}

@@ -1,0 +1,15 @@
+[
+  { "name": "area:nucleo",          "description": "Clientes, usuarios, acceso y configuración." },
+  { "name": "area:human",           "description": "Fichaje, ausencias, horarios y empleados." },
+  { "name": "area:ventas",          "description": "Presupuestos, pedidos, albaranes, facturas y proformas." },
+  { "name": "area:compras",         "description": "Pedidos a proveedor, recepciones y facturas de compra." },
+  { "name": "area:fiscal",          "description": "VeriFactu, SII, e-factura y DeCA." },
+  { "name": "area:contabilidad",    "description": "Asientos, libros, modelos y cierres." },
+  { "name": "area:tesoreria",       "description": "Tesorería, cartera, cobros, pagos y bancos." },
+  { "name": "area:catalogo",        "description": "Terceros, productos y stock." },
+  { "name": "area:proyectos",       "description": "Proyectos y producción." },
+  { "name": "area:comercial",       "description": "Comercial y leads." },
+  { "name": "area:comunica",        "description": "Comunica, chat y calendario." },
+  { "name": "area:importacion",     "description": "Importación desde Dolibarr y otros programas." },
+  { "name": "area:infraestructura", "description": "Despliegue, flota, Docker y CI." }
+]
