@@ -7,15 +7,11 @@ body:
     id: modulo
     attributes:
       label: Módulo o pantalla
-    validations:
-      required: true
   - type: textarea
     id: para-que
     attributes:
       label: Para qué
       description: Quién lo necesita y qué problema le resuelve
-    validations:
-      required: true
   - type: textarea
     id: que
     attributes:
@@ -30,17 +26,15 @@ body:
       placeholder: |
         - [ ] ...
         - [ ] ...
-    validations:
-      required: true
   - type: dropdown
     id: alcance
     attributes:
       label: Alcance
       options:
-        - Para todos los clientes
-        - Solo para un cliente
+        - I+D+i
+        - Cliente
   - type: input
     id: cliente
     attributes:
       label: Cliente que lo pide
-      placeholder: "Si lo pide alguno en concreto"
+      placeholder: "Si es de cliente, cuál"

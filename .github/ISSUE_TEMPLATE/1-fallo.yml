@@ -12,8 +12,6 @@ body:
     attributes:
       label: Módulo o pantalla
       placeholder: "Ventas > Facturas"
-    validations:
-      required: true
   - type: input
     id: entorno
     attributes:
