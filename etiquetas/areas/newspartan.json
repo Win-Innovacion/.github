@@ -11,5 +11,6 @@
   { "name": "area:comercial",       "description": "Comercial y leads." },
   { "name": "area:comunica",        "description": "Comunica, chat y calendario." },
   { "name": "area:importacion",     "description": "Importación desde Dolibarr y otros programas." },
-  { "name": "area:infraestructura", "description": "Despliegue, flota, Docker y CI." }
+  { "name": "area:infraestructura", "description": "Despliegue, flota, Docker y CI." },
+  { "name": "area:federacion",      "description": "Federaciones deportivas (FARM): clubes, personas, licencias y campeonatos." }
 ]
