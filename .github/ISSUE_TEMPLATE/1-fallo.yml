@@ -50,7 +50,7 @@ body:
     id: urgencia
     attributes:
       label: Urgencia
-      description: "«Bloquea a un cliente» lleva además prioridad:urgente"
+      description: "«Bloquea a un cliente» pone sola la etiqueta prioridad:urgente"
       options:
         - Bloquea a un cliente
         - Molesta, pero hay forma de seguir

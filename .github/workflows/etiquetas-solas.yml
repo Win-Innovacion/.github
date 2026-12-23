@@ -1,0 +1,124 @@
+# Pone sola lo que las plantillas piden y la gente olvida:
+#
+# - Issue de Fallo con urgencia «Bloquea a un cliente»: prioridad:urgente.
+# - Issue de Tarea técnica: su tipo: según el desplegable «Qué es».
+# - PR: la etiqueta tipo: según la fila «Tipo» de la tabla.
+# - PR que cierra issues (Closes #N): asigna a quien la abre las que no tenían a nadie.
+#
+# Solo añade, nunca quita: si alguien cambia una etiqueta a mano, se respeta. Si la issue o
+# la PR ya tiene un tipo:, no lo toca. Una etiqueta que no existe en el repo no se crea.
+#
+# Cada repo lo llama con:
+#
+#   on:
+#     issues: { types: [opened, edited] }
+#     pull_request: { types: [opened, edited, ready_for_review] }
+#   concurrency: { group: "etiquetas-${{ github.event.issue.number || github.event.pull_request.number }}", cancel-in-progress: true }
+#   permissions: { issues: write, pull-requests: write }
+#   jobs:
+#     etiquetas:
+#       uses: Win-Innovacion/.github/.github/workflows/etiquetas-solas.yml@main
+
+name: Etiquetas solas
+
+on:
+  workflow_call:
+    inputs:
+      runner:
+        description: Donde corre, en JSON. Por defecto los runners ligeros de la casa.
+        type: string
+        default: '["self-hosted", "ligero"]'
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  etiquetas:
+    name: Etiquetas y asignación
+    runs-on: ${{ fromJSON(inputs.runner) }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const p = context.payload;
+
+            // Solo se ponen etiquetas que ya existen: addLabels crearía una nueva sin color.
+            const existe = async nombre => {
+              try { await github.rest.issues.getLabel({ owner, repo, name: nombre }); return true; }
+              catch (e) { if (e.status === 404) return false; throw e; }
+            };
+            const poner = async (numero, tiene, nombre) => {
+              if (tiene.includes(nombre)) return;
+              if (!(await existe(nombre))) { core.warning(`El repo no tiene la etiqueta ${nombre}`); return; }
+              await github.rest.issues.addLabels({ owner, repo, issue_number: numero, labels: [nombre] });
+              core.info(`#${numero}: ${nombre}`);
+            };
+
+            // Valor de un campo de formulario de issue: la primera línea con texto tras «### Etiqueta».
+            const campo = (cuerpo, etiqueta) => {
+              const lineas = (cuerpo || '').split(/\r?\n/);
+              const i = lineas.findIndex(l => l.startsWith('###') && l.replace(/^#+/, '').trim() === etiqueta);
+              if (i < 0) return '';
+              const valor = lineas.slice(i + 1).find(l => l.trim() !== '');
+              return valor && !valor.startsWith('###') ? valor.trim() : '';
+            };
+
+            if (context.eventName === 'issues') {
+              const issue = p.issue;
+              const tiene = issue.labels.map(l => l.name);
+              const cuerpo = issue.body || '';
+
+              if (campo(cuerpo, 'Urgencia') === 'Bloquea a un cliente') {
+                await poner(issue.number, tiene, 'prioridad:urgente');
+              }
+
+              const clases = {
+                'Deuda técnica': 'tipo:deuda',
+                'Pruebas': 'tipo:pruebas',
+                'Infraestructura': 'tipo:infra',
+                'Seguridad': 'tipo:seguridad',
+              };
+              const clase = campo(cuerpo, 'Qué es');
+              const tipo = Object.entries(clases).find(([k]) => clase.startsWith(k));
+              if (tipo && !tiene.some(t => t.startsWith('tipo:'))) {
+                await poner(issue.number, tiene, tipo[1]);
+              }
+              return;
+            }
+
+            if (context.eventName !== 'pull_request') return;
+            const pr = p.pull_request;
+            const tiene = pr.labels.map(l => l.name);
+
+            // Fila «| Tipo | mejora» de la tabla. Si sigue la lista de la plantilla, no hay tipo.
+            const validos = ['fallo', 'mejora', 'deuda', 'pruebas', 'infra', 'seguridad', 'documentacion'];
+            const fila = (pr.body || '').match(/^\|\s*Tipo\s*\|\s*([^|\r\n]+)/mi);
+            const valor = fila ? fila[1].replace(/[`*]/g, '').trim().toLowerCase()
+              .normalize('NFD').replace(/[̀-ͯ]/g, '') : '';
+            if (validos.includes(valor)) {
+              if (!tiene.some(t => t.startsWith('tipo:'))) await poner(pr.number, tiene, `tipo:${valor}`);
+            } else if (fila) {
+              core.notice(`La fila «Tipo» dice «${fila[1].trim()}»: hay que dejar uno solo.`);
+            }
+
+            // Issues que la PR cierra (Closes #N), según GitHub.
+            const r = await github.graphql(`query($owner: String!, $repo: String!, $n: Int!) {
+              repository(owner: $owner, name: $repo) { pullRequest(number: $n) {
+                closingIssuesReferences(first: 20) { nodes { number assignees(first: 1) { totalCount } repository { nameWithOwner } } }
+              } } }`, { owner, repo, n: pr.number });
+            const issues = r.repository.pullRequest.closingIssuesReferences.nodes;
+            if (issues.length === 0 && !/^\|\s*Issue\s*\|.*(—|-)\s*$/mi.test(pr.body || '')) {
+              core.notice('La PR no cierra ninguna issue. «Closes #N» va en inglés: «Cierra #N» no enlaza.');
+            }
+            for (const i of issues) {
+              if (i.assignees.totalCount > 0 || i.repository.nameWithOwner !== `${owner}/${repo}`) continue;
+              try {
+                await github.rest.issues.addAssignees({ owner, repo, issue_number: i.number, assignees: [pr.user.login] });
+                core.info(`#${i.number} asignada a ${pr.user.login}`);
+              } catch (e) {
+                core.warning(`No se pudo asignar #${i.number} a ${pr.user.login}: ${e.message}`);
+              }
+            }

@@ -32,6 +32,12 @@ python etiquetas/sincronizar.py sueleq      # uno
 
 Renombra las antiguas (`bug`, `enhancement`, `tipo:error`...) conservando las issues que las llevan, crea las comunes y borra las de GitHub que nadie usa. Una etiqueta nueva común se añade en `etiquetas/comunes.json` y se vuelve a lanzar.
 
+## Etiquetas solas
+
+`.github/workflows/etiquetas-solas.yml` pone lo que las plantillas piden y se olvida: `prioridad:urgente` en un Fallo que «Bloquea a un cliente», el `tipo:` de una Tarea técnica según «Qué es», el `tipo:` de una PR según la fila «Tipo» de su tabla, y asigna a quien abre la PR las issues que cierra (`Closes #N`) si no tenían a nadie. Solo añade, nunca quita, y no crea etiquetas que el repo no tenga. Cada repo lo llama desde su `.github/workflows/etiquetas.yml`; el comentario de cabecera trae el de ejemplo. Corre en los runners ligeros, así que lo abierto por la mañana se etiqueta por la tarde.
+
+La fila «Issue» de la plantilla de PR va con `Closes #N` en inglés: GitHub no entiende «Cierra #N», no enlaza la issue y no la cierra al fusionar.
+
 ## Identidad de los commits
 
 `.github/workflows/identidad-commits.yml` pone en rojo un PR o una subida a `main` con commits firmados por una identidad compartida, para que cada persona trabaje con su cuenta. Las identidades van en el workflow como huella SHA-256, no en claro, porque el repo es público (una variable de la organización no llega a los repos privados en el plan gratuito). Cada repo lo llama desde su `.github/workflows/identidad.yml`; el comentario de cabecera del workflow trae el de ejemplo.
