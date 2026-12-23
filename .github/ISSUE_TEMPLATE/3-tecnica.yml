@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Al crearla, poner la etiqueta de tipo que toque: `tipo:deuda`, `tipo:pruebas`, `tipo:infra` o `tipo:seguridad`.
+        La etiqueta de tipo (`tipo:deuda`, `tipo:pruebas`, `tipo:infra` o `tipo:seguridad`) se pone sola según «Qué es».
         Un fallo de seguridad explotable no se describe con detalle aquí: se avisa en persona y se abre la issue con lo justo.
   - type: dropdown
     id: clase
